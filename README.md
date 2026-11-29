@@ -1,131 +1,337 @@
 # Transcriptomic Analysis of Curcumin-Associated Reversal of LPS-Induced Gene Expression in BV-2 Microglia
 
+`Bioinformatics` `Transcriptomics` `Python` `Microarray` `Drug Response`
+
+## Korean Summary | 프로젝트 요약
+
+공개 전사체 데이터(GSE23639)를 활용하여 BV-2 미세아교세포에서 LPS에 의해 유도된 유전자 발현 변화와 Curcumin 병용 처리에 따른 발현 변화를 분석하였다.
+
+GEO2R을 이용한 차등 발현 분석과 Python 기반 데이터 전처리, 비교 분석 및 시각화를 수행하였다. 이를 통해 LPS 처리 후 발현이 증가하고 Curcumin 병용 처리 후 발현이 감소한 11개의 후보 유전자를 선별하였다.
+
+GO enrichment 분석에서는 LPS에 의한 선천면역 및 염증 관련 유전자 발현 증가를 확인하였다. 본 프로젝트는 Curcumin과 관련된 유전자 발현 조절 양상을 탐색하고 후속 연구 후보를 도출하는 것을 목적으로 한다.
+
+---
+
 ## 1. Project Overview
 
-This project explores the transcriptional changes associated with curcumin treatment in lipopolysaccharide (LPS)-stimulated BV-2 microglial cells using publicly available microarray data.
+Microglia are resident immune cells of the central nervous system and play an important role in neuroinflammatory responses. Lipopolysaccharide (LPS) is commonly used to induce inflammatory responses in experimental microglial models.
 
-The primary objectives are to:
+This project explores transcriptional changes associated with curcumin co-treatment in LPS-stimulated BV-2 microglial cells using publicly available microarray data.
+
+### Research Objectives
 
 - Identify differentially expressed genes (DEGs) following LPS stimulation.
-- Investigate gene expression changes associated with curcumin co-treatment.
-- Identify candidate genes showing opposite expression changes between the two comparisons.
-- Explore the biological relevance of these candidate genes through Gene Ontology (GO) enrichment analysis.
+- Investigate transcriptional changes associated with curcumin co-treatment.
+- Identify candidate genes exhibiting opposite expression changes between the two comparisons.
+- Explore the biological relevance of the identified candidates through Gene Ontology (GO) enrichment analysis.
 
 ## 2. Dataset
 
-- **Accession:** GSE23639
-- **Source:** NCBI Gene Expression Omnibus (GEO)
-- **Organism:** Mus musculus
-- **Cell type:** BV-2 microglial cells
-- **Data type:** Microarray
-- **Experimental groups:** Control, LPS, Curcumin, LPS + Curcumin
-- **Sample size:** 3 samples per group
+| Item | Description |
+|---|---|
+| Accession | GSE23639 |
+| Source | NCBI Gene Expression Omnibus (GEO) |
+| Organism | Mus musculus |
+| Cell type | BV-2 microglial cells |
+| Data type | Microarray |
+| Total samples | 12 |
+| Samples per group | 3 |
+
+### Experimental Groups
+
+| Group | Sample IDs |
+|---|---|
+| Control | GSM579953, GSM579957, GSM579961 |
+| Curcumin | GSM579954, GSM579958, GSM579962 |
+| LPS | GSM579955, GSM579959, GSM579963 |
+| LPS + Curcumin | GSM579956, GSM579960, GSM579964 |
 
 Two comparisons were selected for this project:
 
-1. LPS vs. Control
-2. LPS + Curcumin vs. LPS
+1. **LPS vs. Control:** Transcriptional response to LPS stimulation.
+2. **LPS + Curcumin vs. LPS:** Transcriptional changes associated with curcumin co-treatment.
 
-Dataset: https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE23639
+The curcumin-only group was not included in the current comparative analysis.
+
+[Original dataset — GSE23639](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE23639)
 
 ## 3. Tools and Technologies
 
-- GEO2R — Differential expression analysis
-- Python — Data processing and comparative analysis
-- pandas — Data manipulation
-- NumPy — Numerical calculations
-- Matplotlib — Data visualization
-- Google Colab — Computational environment
-- ShinyGO — GO enrichment analysis
+| Tool | Application |
+|---|---|
+| GEO2R | Differential expression analysis |
+| Python | Data processing and comparative analysis |
+| pandas | Data filtering, manipulation, and integration |
+| NumPy | Numerical calculations |
+| Matplotlib | Data visualization |
+| Google Colab | Computational environment |
+| ShinyGO 0.86.0 | GO enrichment analysis |
 
 ## 4. Analysis Workflow
 
-1. Public transcriptomic data collection
-2. Differential expression analysis using GEO2R
-3. Data preprocessing and DEG filtering
-4. Volcano plot visualization
-5. Probe-level integration of two comparisons
-6. Identification of expression reversal candidates
-7. Comparative visualization of gene expression changes
-8. GO enrichment and biological interpretation
+```text
+Public transcriptomic data (GSE23639)
+                 |
+       GEO2R differential analysis
+                 |
+    +------------+-------------+
+    |                          |
+LPS vs. Control      LPS + Curcumin vs. LPS
+    |                          |
+    +------------+-------------+
+                 |
+       Data preprocessing
+          and DEG filtering
+                 |
+       Volcano plot visualization
+                 |
+       Probe-level data integration
+                 |
+       Reversal candidate selection
+                 |
+       Comparative visualization
+                 |
+       GO enrichment analysis
+                 |
+       Biological interpretation
+```
 
 ## 5. Methods
 
-DEGs were selected using the following thresholds:
+### 5.1 Differential Expression Analysis
+
+Differential expression analysis was performed using GEO2R.
+
+The following thresholds were applied to identify differentially expressed probes:
 
 - Adjusted p-value < 0.05
 - Absolute log2 fold change ≥ 1
 
-Probes without gene symbols were excluded from gene-level summaries. For genes represented by multiple significant probes, a representative probe was selected primarily based on the lowest adjusted p-value.
+Probes were classified as upregulated or downregulated according to the direction of their logFC values.
 
-The two differential expression datasets were merged using probe IDs. Reversal candidates were defined as probes meeting the DEG criteria in both comparisons and exhibiting opposite directions of expression change.
+### 5.2 Data Preprocessing
 
-GO Biological Process enrichment analysis was performed using ShinyGO, with an FDR threshold of 0.05.
+Data preprocessing was performed using Python and pandas.
+
+- Probes without gene symbols were excluded from gene-level summaries.
+- Duplicate gene symbols were identified.
+- Representative probes were selected primarily based on the lowest adjusted p-value.
+- Probe-level and unique gene symbol counts were reported separately.
+
+### 5.3 Identification of Reversal Candidates
+
+The two differential expression datasets were merged using probe IDs.
+
+Reversal candidates were defined as probes satisfying the following conditions:
+
+- Adjusted p-value < 0.05 in both comparisons.
+- Absolute log2FC ≥ 1 in both comparisons.
+- Opposite directions of logFC between the two comparisons.
+
+Both possible reversal patterns were considered:
+
+| Pattern | LPS vs. Control | LPS + Curcumin vs. LPS |
+|---|---|---|
+| Type A | Upregulated | Downregulated |
+| Type B | Downregulated | Upregulated |
+
+### 5.4 Quantification of Expression Reversal
+
+Two exploratory metrics were calculated to describe the magnitude of expression reversal.
+
+**Reversal percentage**
+
+```text
+Reversal (%) = (-logFC_cur / logFC_lps) × 100
+```
+
+**Estimated net logFC**
+
+```text
+Net logFC = logFC_lps + logFC_cur
+```
+
+A reversal percentage close to 100% indicates that the two logFC estimates approximately offset each other on the logarithmic scale.
+
+An estimated net logFC close to zero suggests a smaller residual expression difference relative to the untreated control, assuming comparable preprocessing and expression scales.
+
+These metrics are descriptive estimates and do not establish statistically significant restoration to untreated expression levels.
+
+### 5.5 GO Enrichment Analysis
+
+GO Biological Process enrichment analysis was performed using ShinyGO for three gene sets:
+
+- LPS-upregulated genes (n = 633)
+- Curcumin-associated DEGs (n = 18)
+- Reversal candidate genes (n = 11)
+
+An FDR threshold of 0.05 was applied to assess statistical significance.
 
 ## 6. Results
 
 ### 6.1 Differential Expression Analysis
 
-| Comparison | DEG probes | Unique gene symbols | Upregulated | Downregulated |
+| Comparison | DEG probes | Unique gene symbols | Upregulated genes | Downregulated genes |
 |---|---:|---:|---:|---:|
 | LPS vs. Control | 2,136 | 1,312 | 633 | 679 |
 | LPS + Curcumin vs. LPS | 20 | 18 | 5 | 13 |
 
-LPS stimulation was associated with increased expression of inflammatory response-related genes, including Il6, Csf3, and Ptgs2.
+LPS stimulation was associated with substantial transcriptional changes, including increased expression of inflammation-related genes such as Il6, Csf3, and Ptgs2.
+
+Curcumin co-treatment was associated with a smaller set of differentially expressed genes under the selected statistical thresholds.
+
+<p align="center">
+  <img src="figures/Volcano_LPS_vs_Control.png" width="48%">
+  <img src="figures/Volcano_Curcumin_LPS_vs_LPS.png" width="48%">
+</p>
+
+<p align="center">
+  <i>Figure 1. Volcano plots of LPS stimulation (left) and curcumin co-treatment (right).</i>
+</p>
 
 ### 6.2 Identification of Reversal Candidates
 
-Among 45,018 matched probes, 12 probes met the DEG criteria in both comparisons and exhibited opposite expression changes.
+A total of 45,018 probes were matched between the two differential expression datasets.
 
-After removing duplicate gene symbols, 11 candidate genes were identified:
+Among the 20 DEG probes identified in the curcumin co-treatment comparison, 14 were downregulated and 6 were upregulated.
 
-Tcstv3, Ms4a4d, Fam3b, Tmem26, Macc1, Ms4a4c, Spats2l, Hck, Vnn3, Isg20, and Edn1.
+Of the 14 downregulated probes, 12 also met the DEG criteria and showed increased expression in the LPS vs. Control comparison.
 
-All 11 candidates showed increased expression following LPS stimulation and decreased expression following curcumin co-treatment.
+No probes exhibited the opposite reversal pattern (Type B).
 
-### 6.3 GO Enrichment Analysis
+After removing duplicate gene symbols, the 12 probes yielded 11 unique candidate genes.
 
-Significant enrichment of immune-related biological processes was observed among the 633 LPS-upregulated genes, including:
+| Selection step | Count |
+|---|---:|
+| Matched probes | 45,018 |
+| Curcumin-associated DEG probes | 20 |
+| Downregulated probes following curcumin co-treatment | 14 |
+| Type A reversal probes | 12 |
+| Type B reversal probes | 0 |
+| Unique reversal candidate genes | 11 |
 
-- Innate immune response
-- Response to bacterium
-- Response to cytokine
-- Defense response
+### 6.3 Comparative Analysis of Reversal Candidates
 
-No GO terms met the FDR threshold of 0.05 in the curcumin-associated DEG set or the reversal candidate set.
+| Gene | LPS logFC | Curcumin logFC | Reversal (%) | Estimated net logFC |
+|---|---:|---:|---:|---:|
+| Tcstv3 | 3.14 | -3.06 | 97.45 | 0.08 |
+| Ms4a4d | 4.19 | -4.11 | 97.99 | 0.08 |
+| Fam3b | 3.47 | -3.38 | 97.33 | 0.09 |
+| Tmem26 | 3.13 | -3.01 | 96.01 | 0.12 |
+| Macc1 | 5.15 | -5.00 | 97.00 | 0.15 |
+| Ms4a4c | 4.50 | -4.69 | 104.15 | -0.19 |
+| Spats2l | 2.85 | -3.12 | 109.38 | -0.27 |
+| Hck | 2.11 | -3.08 | 145.82 | -0.97 |
+| Vnn3 | 2.65 | -3.87 | 146.19 | -1.22 |
+| Isg20 | 5.40 | -3.62 | 67.06 | 1.78 |
+| Edn1 | 6.06 | -3.99 | 65.90 | 2.07 |
 
-These negative enrichment results were retained to ensure transparent reporting.
+*Values are rounded for presentation. Reversal percentages were calculated using the underlying logFC estimates.*
+
+Tcstv3, Ms4a4d, Fam3b, Tmem26, and Macc1 exhibited reversal percentages close to 100%.
+
+Hck and Vnn3 showed decreases following curcumin co-treatment that exceeded the magnitude of their estimated LPS-induced increases.
+
+Isg20 and Edn1 exhibited partial reversal patterns.
+
+![Gene Expression Reversal](figures/Gene_Expression_Reversal.png)
+
+*Figure 2. Comparative logFC profiles of the 11 reversal candidate genes. Net logFC represents an estimated residual expression difference rather than a directly tested contrast.*
+
+### 6.4 GO Enrichment Analysis
+
+Significant enrichment of immune-related biological processes was observed among the 633 LPS-upregulated genes.
+
+Representative enriched GO terms included:
+
+| GO Biological Process | Gene count | Fold enrichment | FDR |
+|---|---:|---:|---:|
+| Innate immune response | 153 | 4.9 | 1.1E-62 |
+| Response to bacterium | 114 | 4.8 | 3.9E-44 |
+| Response to cytokine | 150 | 4.7 | 2.5E-59 |
+| Defense response | 223 | 3.9 | 5.2E-76 |
+
+These results are consistent with the expected immune response associated with LPS stimulation.
+
+![GO Biological Process Enrichment](figures/LPS_Upregulated_GO_BP.png)
+
+*Figure 3. GO Biological Process enrichment of LPS-upregulated genes.*
+
+### Comparison of GO Enrichment Results
+
+| Gene set | Input genes | Significant GO terms (FDR < 0.05) |
+|---|---:|---|
+| LPS-upregulated genes | 633 | Detected |
+| Curcumin-associated DEGs | 18 | Not detected |
+| Reversal candidates | 11 | Not detected |
+
+Although no statistically significant GO terms were identified among the reversal candidates, Hck, Edn1, and Isg20 were associated with the same innate immune response GO term (fold enrichment = 5.01, FDR = 0.1229).
+
+This observation was considered hypothesis-generating rather than statistically validated evidence of functional enrichment.
 
 ## 7. Biological Interpretation
 
-The identified reversal candidates provide potential targets for further investigation of curcumin-associated transcriptional regulation.
+Four reversal candidate genes were prioritized for exploratory biological interpretation.
 
-Hck, Isg20, Edn1, and Vnn3 were prioritized for exploratory biological interpretation because of their potential relevance to immune signaling, inflammatory responses, or oxidative stress-related processes.
+| Gene | Potential biological relevance |
+|---|---|
+| Hck | Myeloid cell signaling and immune responses |
+| Isg20 | Interferon-associated innate immune responses |
+| Edn1 | Endothelin signaling and inflammatory regulation |
+| Vnn3 | Pantetheine metabolism and potential oxidative stress-related processes |
 
-These observations are hypothesis-generating and do not establish direct molecular targets or causal mechanisms of curcumin.
+The observed expression patterns suggest that curcumin co-treatment may modulate a subset of LPS-responsive genes associated with immune-related biological functions.
+
+However, these findings do not establish direct molecular targets, causal mechanisms, or functional anti-inflammatory effects of curcumin.
 
 ## 8. Limitations
 
 - Limited sample size of three samples per experimental group.
-- Simplified representative probe selection.
+- Simplified representative probe selection rather than formal gene-level statistical inference.
 - Potential statistical dependence between contrasts sharing the LPS group.
-- No direct comparison between the LPS + Curcumin group and the untreated control group.
+- No direct differential expression analysis between the LPS + Curcumin group and the untreated control group.
 - Curcumin-only treatment was not analyzed.
-- No independent experimental validation.
 - No statistically significant GO enrichment among curcumin-associated DEGs or reversal candidates.
-- Consistency of preprocessing between the exported GEO2R results and the effective GO background and gene mapping require further verification.
+- No independent experimental validation at the transcript or protein level.
+- Consistency of preprocessing between GEO2R exports requires further verification.
+- Effective GO background application and gene mapping rates require further verification.
+
+The identified reversal candidates should therefore be interpreted as exploratory findings requiring additional statistical and biological validation.
 
 ## 9. Conclusion
 
-This exploratory transcriptomic analysis identified 11 candidate genes exhibiting opposite expression changes following LPS stimulation and curcumin co-treatment.
+This project applied a bioinformatics workflow integrating public transcriptomic data, differential expression analysis, Python-based data processing, visualization, and functional enrichment analysis.
 
-The findings provide a starting point for investigating curcumin-associated regulation of inflammatory gene expression in microglial cells.
+A total of 11 candidate genes exhibiting opposite expression changes following LPS stimulation and curcumin co-treatment were identified.
 
-Further statistical and experimental validation is required to establish biological mechanisms and confirm restoration toward untreated expression levels.
+GO enrichment analysis demonstrated significant overrepresentation of immune-related biological processes among LPS-upregulated genes. However, statistically significant functional enrichment was not observed among curcumin-associated DEGs or reversal candidates.
 
-## 10. References and Resources
+The findings provide a starting point for further investigation of curcumin-associated transcriptional regulation in microglial cells.
 
-- NCBI GEO: GSE23639
-- GEO2R: https://www.ncbi.nlm.nih.gov/geo/geo2r/
-- ShinyGO: https://bioinformatics.sdstate.edu/go/
-- Gene Ontology: https://geneontology.org/
+## 10. Repository Structure
+
+```text
+BV2-Curcumin-Transcriptomics/
+├── README.md
+├── data/
+├── notebooks/
+│   ├── 01_LPS_vs_Control.ipynb
+│   ├── 02_Curcumin_LPS_vs_LPS.ipynb
+│   └── 03_Comparative_Analysis.ipynb
+├── figures/
+└── results/
+```
+
+- **data/** — Input differential expression datasets and background gene list.
+- **notebooks/** — Python analysis workflows and computational outputs.
+- **figures/** — Volcano plots, comparative expression plots, and GO enrichment visualization.
+- **results/** — Reversal candidate tables and GO enrichment results.
+
+## 11. References and Resources
+
+- [NCBI GEO — GSE23639](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE23639)
+- [GEO2R](https://www.ncbi.nlm.nih.gov/geo/geo2r/)
+- [ShinyGO](https://bioinformatics.sdstate.edu/go/)
+- [Gene Ontology](https://geneontology.org/)
+- [pandas Documentation](https://pandas.pydata.org/docs/)
+- [Matplotlib Documentation](https://matplotlib.org/stable/)
