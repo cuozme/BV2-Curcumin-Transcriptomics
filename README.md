@@ -271,18 +271,25 @@ This observation was considered hypothesis-generating rather than statistically 
 
 ## 7. Biological Interpretation
 
-Four reversal candidate genes were prioritized for exploratory biological interpretation.
+Previous research has demonstrated that curcumin attenuates inflammatory responses in LPS-stimulated BV-2 microglia ([Jin et al., 2007](https://pubmed.ncbi.nlm.nih.gov/17883952/)).
 
-| Gene | Potential biological relevance |
-|---|---|
-| Hck | Myeloid cell signaling and immune responses |
-| Isg20 | Interferon-associated innate immune responses |
-| Edn1 | Endothelin signaling and inflammatory regulation |
-| Vnn3 | Pantetheine metabolism and potential oxidative stress-related processes |
+Among the 11 reversal candidate genes, four were selected for biological interpretation based on their known functions.
 
-The observed expression patterns suggest that curcumin co-treatment may modulate a subset of LPS-responsive genes associated with immune-related biological functions.
+| Gene | LPS logFC | Curcumin logFC | Biological relevance |
+|---|---:|---:|---|
+| Hck | +2.11 | -3.08 | Innate immune signaling and NLRP3 inflammasome activation |
+| Isg20 | +5.40 | -3.62 | Interferon-mediated antiviral defense |
+| Edn1 | +6.06 | -3.99 | Microglial inflammatory responses |
+| Vnn3 | +2.65 | -3.87 | Pantothenate metabolism |
 
-However, these findings do not establish direct molecular targets, causal mechanisms, or functional anti-inflammatory effects of curcumin.
+- **Hck:** A Src-family tyrosine kinase involved in innate immune signaling and LPS-induced inflammatory responses. ([Reference](https://pmc.ncbi.nlm.nih.gov/articles/PMC7523510/))
+- **Isg20:** An interferon-stimulated gene encoding an exonuclease involved in antiviral defense. ([Reference](https://pubmed.ncbi.nlm.nih.gov/12594219/))
+- **Edn1:** Encodes the precursor of endothelin-1, which has been implicated in proinflammatory microglial responses. ([Reference](https://pubmed.ncbi.nlm.nih.gov/32119570/))
+- **Vnn3:** Encodes a pantetheinase involved in pantothenate metabolism. Its specific role in microglial inflammation remains unclear. ([NCBI Gene](https://www.ncbi.nlm.nih.gov/gene/26464))
+
+The observed expression changes suggest that curcumin may modulate immune-related transcriptional responses in LPS-stimulated microglia.
+
+However, these findings remain exploratory because GO enrichment of the reversal candidates was not statistically significant, and no experimental validation was performed.
 
 ## 8. Limitations
 
